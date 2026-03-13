@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestiune Inventar</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Helvetica, Arial, sans-serif; background: #121212; min-height: 100vh; padding: 20px; color: #fff; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header { background: #181818; padding: 20px 30px; border-radius: 8px; margin-bottom: 20px; }
+        header h1 { color: #fff; margin-bottom: 15px; font-size: 24px; font-weight: 700; }
+        nav { display: flex; gap: 10px; flex-wrap: wrap; }
+        nav a { color: #b3b3b3; text-decoration: none; padding: 8px 16px; border-radius: 20px; transition: all 0.2s; font-size: 14px; font-weight: 500; }
+        nav a:hover { background: #282828; color: #fff; }
+        .card { background: #181818; border-radius: 8px; padding: 25px; margin-bottom: 20px; }
+        .card h2 { color: #fff; margin-bottom: 20px; font-size: 20px; font-weight: 700; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 15px; text-align: left; }
+        th { background: #282828; color: #b3b3b3; font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+        td { border-bottom: 1px solid #282828; color: #fff; }
+        tr:hover td { background: #282828; }
+        .stoc-low { color: #f15e6c; font-weight: 600; }
+        .stoc-ok { color: #1DB954; font-weight: 600; }
+        .btn { display: inline-block; padding: 12px 24px; background: #1DB954; color: #000; text-decoration: none; border-radius: 30px; font-size: 14px; font-weight: 700; transition: all 0.2s; }
+        .btn:hover { background: #1ed760; transform: scale(1.04); }
+        .btn-secondary { background: transparent; color: #fff; border: 1px solid #535353; }
+        .btn-secondary:hover { background: #282828; border-color: #fff; }
+        .price { color: #1DB954; font-weight: 600; }
+        .actions { display: flex; gap: 12px; margin-top: 20px; }
+        .theme-toggle { position: fixed; top: 20px; right: 20px; width: 50px; height: 50px; border-radius: 50%; border: none; cursor: pointer; background: #282828; color: #fff; font-size: 20px; z-index: 1000; transition: all 0.3s; display: flex; align-items: center; justify-content: center; }
+        .theme-toggle:hover { background: #383838; transform: scale(1.1); }
+        body.light-mode { background: #f5f5f5; color: #121212; }
+        body.light-mode .container header, body.light-mode .card { background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        body.light-mode header h1, body.light-mode .card h2, body.light-mode td { color: #121212; }
+        body.light-mode th { background: #f0f0f0; color: #666; }
+        body.light-mode nav a { color: #666; }
+        body.light-mode nav a:hover { background: #f0f0f0; color: #121212; }
+        body.light-mode td { border-bottom-color: #e0e0e0; }
+        body.light-mode tr:hover td { background: #f9f9f9; }
+        body.light-mode .theme-toggle { background: #e0e0e0; color: #121212; }
+        body.light-mode .theme-toggle:hover { background: #d0d0d0; }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Schimba tema">🌙</button>
+    <div class="container">
+        <header>
+            <h1>Gestiune Inventar</h1>
+            <nav>
+                <a th:href="@{/}">Acasa</a>
+                <a th:href="@{/comanda}">Plaseaza Comanda</a>
+                <a th:href="@{/comenzi}">Comenzi</a>
+                <a th:href="@{/raport}">Raport</a>
+            </nav>
+        </header>
+        <div class="card">
+            <h2>Produse</h2>
+            <div th:if="${#lists.isEmpty(products)}"><p>Nu exista produse in inventar.</p></div>
+            <table th:if="${!#lists.isEmpty(products)}">
+                <thead><tr><th>ID</th><th>Nume</th><th>Categorie</th><th>Pret (RON)</th><th>Stoc</th></tr></thead>
+                <tbody>
+                    <tr th:each="product : ${products}">
+                        <td th:text="${product.id}"></td>
+                        <td th:text="${product.nume}"></td>
+                        <td th:text="${product.numeCategorie}"></td>
+                        <td class="price" th:text="${#numbers.formatDecimal(product.pret, 1, 2)}"></td>
+                        <td><span th:if="${product.stoc <= 10}" class="stoc-low" th:text="${product.stoc}"></span><span th:if="${product.stoc > 10}" class="stoc-ok" th:text="${product.stoc}"></span></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="actions">
+                <a th:href="@{/comanda}" class="btn">Comanda Noua</a>
+                <a th:href="@{/raport}" class="btn btn-secondary">Raport</a>
+            </div>
+        </div>
+    </div>
+    <script>
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            const isLight = document.body.classList.contains('light-mode');
+            localStorage.setItem('theme', isLight ? 'light' : 'dark');
+            document.querySelector('.theme-toggle').textContent = isLight ? '☀️' : '🌙';
+        }
+        (function() {
+            if (localStorage.getItem('theme') === 'light') {
+                document.body.classList.add('light-mode');
+                document.querySelector('.theme-toggle').textContent = '☀️';
+            }
+        })();
+    </script>
+</body>
+</html>

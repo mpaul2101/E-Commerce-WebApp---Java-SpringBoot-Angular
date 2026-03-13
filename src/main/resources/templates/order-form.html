@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plaseaza Comanda</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Helvetica, Arial, sans-serif; background: #121212; min-height: 100vh; padding: 20px; color: #fff; }
+        .container { max-width: 900px; margin: 0 auto; }
+        header { background: #181818; padding: 20px 30px; border-radius: 8px; margin-bottom: 20px; }
+        header h1 { color: #fff; margin-bottom: 15px; font-size: 24px; font-weight: 700; }
+        nav { display: flex; gap: 10px; flex-wrap: wrap; }
+        nav a { color: #b3b3b3; text-decoration: none; padding: 8px 16px; border-radius: 20px; transition: all 0.2s; font-size: 14px; font-weight: 500; }
+        nav a:hover { background: #282828; color: #fff; }
+        .card { background: #181818; border-radius: 8px; padding: 25px; margin-bottom: 20px; }
+        .card h2 { color: #fff; margin-bottom: 20px; font-size: 20px; font-weight: 700; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; color: #b3b3b3; font-size: 14px; }
+        input[type="text"], input[type="number"], select { width: 100%; padding: 12px 16px; background: #282828; border: 1px solid #535353; border-radius: 4px; font-size: 14px; color: #fff; transition: border-color 0.2s; }
+        input:focus, select:focus { outline: none; border-color: #1DB954; }
+        .order-item { background: #282828; padding: 20px; border-radius: 8px; margin-bottom: 15px; }
+        .order-item h4 { color: #b3b3b3; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 15px; }
+        .order-item-row { display: grid; grid-template-columns: 2fr 1fr; gap: 15px; }
+        .btn { display: inline-block; padding: 12px 24px; background: #1DB954; color: #000; text-decoration: none; border-radius: 30px; border: none; cursor: pointer; font-size: 14px; font-weight: 700; transition: all 0.2s; }
+        .btn:hover { background: #1ed760; transform: scale(1.04); }
+        .btn-secondary { background: transparent; color: #fff; border: 1px solid #535353; }
+        .btn-secondary:hover { background: #282828; border-color: #fff; }
+        .buttons { display: flex; gap: 12px; margin-top: 20px; }
+        .error { color: #f15e6c; font-size: 12px; margin-top: 5px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { padding: 10px; text-align: left; }
+        th { background: #282828; color: #b3b3b3; font-weight: 500; font-size: 12px; text-transform: uppercase; }
+        td { border-bottom: 1px solid #282828; }
+        .theme-toggle { position: fixed; top: 20px; right: 20px; width: 50px; height: 50px; border-radius: 50%; border: none; cursor: pointer; background: #282828; color: #fff; font-size: 20px; z-index: 1000; transition: all 0.3s; display: flex; align-items: center; justify-content: center; }
+        .theme-toggle:hover { background: #383838; transform: scale(1.1); }
+        body.light-mode { background: #f5f5f5; color: #121212; }
+        body.light-mode .container header, body.light-mode .card, body.light-mode .order-item { background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        body.light-mode header h1, body.light-mode .card h2, body.light-mode td, body.light-mode input, body.light-mode select { color: #121212; }
+        body.light-mode th { background: #f0f0f0; color: #666; }
+        body.light-mode nav a, body.light-mode label { color: #666; }
+        body.light-mode nav a:hover { background: #f0f0f0; color: #121212; }
+        body.light-mode td { border-bottom-color: #e0e0e0; }
+        body.light-mode .order-item { background: #f9f9f9; }
+        body.light-mode input, body.light-mode select { background: #fff; border-color: #ccc; }
+        body.light-mode .theme-toggle { background: #e0e0e0; color: #121212; }
+        body.light-mode .theme-toggle:hover { background: #d0d0d0; }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Schimba tema">🌙</button>
+    <div class="container">
+        <header>
+            <h1>Plaseaza Comanda</h1>
+            <nav>
+                <a th:href="@{/}">Acasa</a>
+                <a th:href="@{/comanda}">Plaseaza Comanda</a>
+                <a th:href="@{/comenzi}">Comenzi</a>
+                <a th:href="@{/raport}">Raport</a>
+            </nav>
+        </header>
+        <div class="card">
+            <h2>Produse Disponibile</h2>
+            <table>
+                <thead><tr><th>ID</th><th>Nume</th><th>Categorie</th><th>Pret</th><th>Stoc</th></tr></thead>
+                <tbody>
+                    <tr th:each="product : ${products}">
+                        <td th:text="${product.id}"></td>
+                        <td th:text="${product.nume}"></td>
+                        <td th:text="${product.numeCategorie}"></td>
+                        <td th:text="${#numbers.formatDecimal(product.pret, 1, 2)}"></td>
+                        <td th:text="${product.stoc}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card">
+            <h2>Detalii Comanda</h2>
+            <form th:action="@{/comanda}" th:object="${orderDTO}" method="post">
+                <div class="form-group">
+                    <label for="numeClient">Nume Client</label>
+                    <input type="text" id="numeClient" th:field="*{numeClient}" placeholder="Introduceti numele" required>
+                    <div th:if="${#fields.hasErrors('numeClient')}" class="error"><span th:errors="*{numeClient}"></span></div>
+                </div>
+                <div th:each="item, itemStat : *{items}" class="order-item">
+                    <h4>Articol <span th:text="${itemStat.index + 1}"></span></h4>
+                    <div class="order-item-row">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label th:for="'items' + ${itemStat.index} + '.productId'">Produs</label>
+                            <select th:field="*{items[__${itemStat.index}__].productId}" required>
+                                <option value="">Selectati produs</option>
+                                <option th:each="product : ${products}" th:value="${product.id}" th:text="${product.nume + ' - ' + product.pret + ' RON'}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label th:for="'items' + ${itemStat.index} + '.cantitate'">Cantitate</label>
+                            <input type="number" th:field="*{items[__${itemStat.index}__].cantitate}" min="1" placeholder="1" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="buttons">
+                    <button type="submit" class="btn">Plaseaza Comanda</button>
+                    <a th:href="@{/}" class="btn btn-secondary">Anuleaza</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            const isLight = document.body.classList.contains('light-mode');
+            localStorage.setItem('theme', isLight ? 'light' : 'dark');
+            document.querySelector('.theme-toggle').textContent = isLight ? '☀️' : '🌙';
+        }
+        (function() {
+            if (localStorage.getItem('theme') === 'light') {
+                document.body.classList.add('light-mode');
+                document.querySelector('.theme-toggle').textContent = '☀️';
+            }
+        })();
+    </script>
+</body>
+</html>
